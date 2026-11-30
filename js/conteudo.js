@@ -30,7 +30,6 @@ const site = {
   /* portfólio — descrições em TXT.*.portfolio, na mesma ordem (cada foto tem uma versão "-480" para celular) */
   /* item com vídeo: { img: "assets/foto.webp", video: "assets/video.mp4" } (a foto aparece enquanto o vídeo carrega) */
   portfolio: [
-    "assets/pf-perna-detalhe.webp",
     "assets/pf-zumbi.webp",
     { img: "assets/pf-hades.webp", video: "assets/hades.mp4" },
     "assets/pf-jesus.webp",
@@ -97,7 +96,6 @@ const TXT = {
       ["Jesus e o leão", "Fé e força num só rosto, emoldurado pelos nomes da família.", "Rosto metade Jesus, metade leão no ombro, cercado de nomes em lettering"],
     ],
     portfolio: [
-      "Detalhe do fechamento de perna: rosto sorridente num copo e menino de óculos",
       "Rosto monstruoso rasgando a pele na coxa, em realismo preto e cinza",
       "Hades com coroa de caveiras no antebraço, em realismo preto e cinza (vídeo)",
       "Jesus com coroa de espinhos caminhando sobre as águas, no antebraço",
@@ -197,7 +195,6 @@ const TXT = {
       ["Jesus and the lion", "Faith and strength in one face, framed by family names.", "Half Jesus, half lion face on the shoulder, surrounded by names in script"],
     ],
     portfolio: [
-      "Detail of the leg sleeve: grinning face in a glass and a boy with goggles",
       "Monstrous face bursting through the skin on the thigh, black and grey realism",
       "Hades with a crown of skulls on the forearm, black and grey realism (video)",
       "Jesus with a crown of thorns walking on water, on the forearm",
@@ -278,7 +275,6 @@ const TXT = {
       ["Jesús y el león", "Fe y fuerza en un solo rostro, enmarcado por los nombres de la familia.", "Rostro mitad Jesús, mitad león en el hombro, rodeado de nombres en lettering"],
     ],
     portfolio: [
-      "Detalle de la pierna completa: rostro sonriente en un vaso y niño con gafas",
       "Rostro monstruoso rasgando la piel en el muslo, realismo negro y gris",
       "Hades con corona de calaveras en el antebrazo, realismo negro y gris (video)",
       "Jesús con corona de espinas caminando sobre el agua, en el antebrazo",
