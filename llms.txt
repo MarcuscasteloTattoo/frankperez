@@ -22,6 +22,6 @@ Prices depend on size, placement and detail, so they are given individually afte
 ## Links
 
 - [Instagram](https://www.instagram.com/xl_ink/): latest work and direct messages
-- [Website](https://marcuscastelotattoo.github.io/frankperez/)
+- [Website](https://frankperez.casteloads.com/)
 - Website sections: #portfolio (selected work), #sobre (about), #localizacao (location), #orcamento (quote form)
 - Language versions: ?lang=es (Spanish), ?lang=pt (Portuguese)
