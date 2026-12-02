@@ -200,7 +200,7 @@ html.mov .marquee-track { animation-play-state: running; }
 .qf-opt[aria-checked="true"] .qf-dot { border-color: var(--gold); }
 .qf-opt[aria-checked="true"] .qf-dot::after { content: ""; width: .55rem; height: .55rem; border-radius: 999px; background: var(--gold); }
 .qf-grid { margin-top: 1.25rem; display: grid; gap: 1rem; }
-@media (min-width: 640px) { .qf-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 640px) { .qf-grid { grid-template-columns: 1fr 1fr; } .qf-grid .field-wide { grid-column: 1 / -1; } }
 .qf .field { margin-top: 0; }
 .qf h3 + .field { margin-top: 1.25rem; }
 .field label { display: block; margin-bottom: .4rem; font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--hero-muted); }

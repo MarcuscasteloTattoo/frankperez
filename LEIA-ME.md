@@ -70,7 +70,8 @@ Eventos do Pixel:
 ### Webhook (Make)
 
 Webhook do Francisco em `site.webhook` (`js/conteudo.js`). Ao concluir a última pergunta com dados válidos (antes do clique no Direct), o site envia um POST
-com os campos: `data` (dd/mm/aaaa hh:mm, horário da Costa Leste dos EUA), `projeto` e `cliente_anterior` (sempre em inglês), `ideia`, `nome`, `sobrenome`, `telefone`, `email`, `idioma` (en/pt-BR/es) e `pagina`.
+com os campos: `data` (dd/mm/aaaa hh:mm, horário da Costa Leste dos EUA), `projeto` e `cliente_anterior` (sempre em inglês), `ideia`, `nome`, `sobrenome`, `telefone`, `email`, `instagram` (ex.: @usuario), `instagram_link` (ex.: https://www.instagram.com/usuario/), `idioma` (en/pt-BR/es) e `pagina`.
+E-mail e Instagram são opcionais: quando a pessoa não preenche, chegam vazios. No Instagram a pessoa pode digitar `@usuario` ou colar o link do perfil; o site normaliza os dois.
 Não reenvia o mesmo lead; se a pessoa editar as respostas e concluir de novo, envia a versão nova.
 
 ## llms.txt

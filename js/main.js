@@ -187,18 +187,24 @@ $("reviews").addEventListener("click", (e) => {
    O link do Direct não aceita texto pronto: ao clicar, a mensagem é copiada e a pessoa só cola na conversa. */
 (function () {
   const box = $("qf"), TOTAL = 4;
-  const st = { step: 0, type: null, ret: null, idea: "", first: "", last: "", phone: "", email: "", sent: false, dir: "next", started: false };
+  const st = { step: 0, type: null, ret: null, idea: "", first: "", last: "", phone: "", email: "", ig: "", sent: false, dir: "next", started: false };
   const F = () => L.qf;
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const phoneOk = (v) => { const d = v.replace(/\D/g, ""); return d.length >= 7 && d.length <= 15 && /^[\d\s()+.-]+$/.test(v.trim()); };
   const emailOk = (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  /* Instagram: aceita "@usuario", "usuario" ou o link do perfil; devolve só o usuário (sem @) */
+  const igUser = (v) => v.trim().replace(/^(https?:\/\/)?(www\.|m\.)?(instagram\.com|instagr\.am)\//i, "").replace(/^@+/, "").split(/[/?#]/)[0].trim().toLowerCase();
+  const igOk = (v) => !v.trim() || /^[a-z0-9._]{1,30}$/.test(igUser(v));
+  const igAt = () => (igUser(st.ig) ? "@" + igUser(st.ig) : "");
+  const igLink = () => (igUser(st.ig) ? `https://www.instagram.com/${igUser(st.ig)}/` : "");
   function message() {
     const f = F();
     return [f.msgHi, "", `${f.lType}: ${f.types[st.type]}`, `${f.lRet}: ${f.returning[st.ret]}`, `${f.lIdea}: ${st.idea.trim()}`, `${f.lName}: ${st.first.trim()} ${st.last.trim()}`, `${f.lPhone}: ${st.phone.trim()}`]
-      .concat(st.email.trim() ? [`${f.lEmail}: ${st.email.trim()}`] : []).join("\n");
+      .concat(st.email.trim() ? [`${f.lEmail}: ${st.email.trim()}`] : [])
+      .concat(igAt() ? [`${f.lIg}: ${igAt()}`] : []).join("\n");
   }
-  const field = (id, label, type, val, opt, extra = "") =>
-    `<div class="field"><label for="qf-${id}">${esc(label)}${opt ? ` <span class="opt">(${esc(F().optional)})</span>` : ""}</label>` +
+  const field = (id, label, type, val, opt, extra = "", cls = "") =>
+    `<div class="field${cls}"><label for="qf-${id}">${esc(label)}${opt ? ` <span class="opt">(${esc(F().optional)})</span>` : ""}</label>` +
     `<input id="qf-${id}" name="${id}" type="${type}" value="${esc(val)}" ${extra} aria-describedby="qf-e-${id}"><p class="field-err" id="qf-e-${id}"></p></div>`;
   /* pergunta de escolha única (etapas 1 e 2) */
   const choice = (q, opts, k) =>
@@ -224,6 +230,7 @@ $("reviews").addEventListener("click", (e) => {
         field("last", f.last, "text", st.last, false, 'autocomplete="family-name" maxlength="40" required') +
         field("phone", f.phone, "tel", st.phone, false, 'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+1 (910) 555-0123" required') +
         field("email", f.email, "email", st.email, true, 'autocomplete="email" maxlength="80"') +
+        field("ig", f.ig, "text", st.ig, true, `maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(f.igPh)}"`, " field-wide") +
         `</div>` + nav(false, f.finish);
     } else {
       h += `<h3 class="qf-q" tabindex="-1">${esc(fmt(f.doneTitle, { name: st.first.trim() }))}</h3><p class="qf-text">${esc(f.doneText)}</p>` +
@@ -243,8 +250,8 @@ $("reviews").addEventListener("click", (e) => {
     if (st.step === 2) { const ok = err("idea", st.idea.trim().length < 5 ? f.errIdea : ""); if (!ok) $("qf-idea").focus(); return ok; }
     if (st.step === 3) {
       const r = [err("first", st.first.trim() ? "" : f.errReq), err("last", st.last.trim() ? "" : f.errReq),
-        err("phone", !st.phone.trim() ? f.errReq : phoneOk(st.phone) ? "" : f.errPhone), err("email", emailOk(st.email) ? "" : f.errEmail)];
-      const bad = ["first", "last", "phone", "email"][r.indexOf(false)]; if (bad) $("qf-" + bad).focus();
+        err("phone", !st.phone.trim() ? f.errReq : phoneOk(st.phone) ? "" : f.errPhone), err("email", emailOk(st.email) ? "" : f.errEmail), err("ig", igOk(st.ig) ? "" : f.errIg)];
+      const bad = ["first", "last", "phone", "email", "ig"][r.indexOf(false)]; if (bad) $("qf-" + bad).focus();
       return !bad;
     }
     return true;
@@ -269,7 +276,7 @@ $("reviews").addEventListener("click", (e) => {
   window.qfTrack = track;
   function send() {
     /* conversão Lead: formulário completo e validado (dados reais), 1 vez por conjunto de respostas */
-    const lead = [st.type, st.ret, st.idea.trim(), st.first.trim(), st.last.trim(), st.phone.trim(), st.email.trim()].join("|");
+    const lead = [st.type, st.ret, st.idea.trim(), st.first.trim(), st.last.trim(), st.phone.trim(), st.email.trim(), igAt()].join("|");
     if (st.lead !== lead) {
       st.lead = lead;
       track("Lead", { content_name: "Tattoo quote form", content_category: TXT.en.qf.types[st.type], returning_client: st.ret === 0 ? "yes" : "no", lang: document.documentElement.lang }, true, { eventID: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) });
@@ -279,7 +286,7 @@ $("reviews").addEventListener("click", (e) => {
     let data = "";
     try { data = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/New_York", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(",", ""); } catch (_) { data = new Date().toISOString(); }
     /* tipo de projeto e "já é cliente" sempre em inglês */
-    const dados = new URLSearchParams({ data, projeto: TXT.en.qf.types[st.type], cliente_anterior: TXT.en.qf.returning[st.ret], ideia: st.idea.trim(), nome: st.first.trim(), sobrenome: st.last.trim(), telefone: st.phone.trim(), email: st.email.trim(), idioma: document.documentElement.lang, pagina: location.href });
+    const dados = new URLSearchParams({ data, projeto: TXT.en.qf.types[st.type], cliente_anterior: TXT.en.qf.returning[st.ret], ideia: st.idea.trim(), nome: st.first.trim(), sobrenome: st.last.trim(), telefone: st.phone.trim(), email: st.email.trim(), instagram: igAt(), instagram_link: igLink(), idioma: document.documentElement.lang, pagina: location.href });
     /* não reenvia o mesmo lead; reenvia só se a pessoa editou as respostas */
     const chave = [...dados].filter(([k]) => k !== "idioma" && k !== "data").map(([, v]) => v).join("|");
     if (st.sent === chave) return; st.sent = chave;
