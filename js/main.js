@@ -187,7 +187,7 @@ $("reviews").addEventListener("click", (e) => {
    O link do Direct não aceita texto pronto: ao clicar, a mensagem é copiada e a pessoa só cola na conversa. */
 (function () {
   const box = $("qf"), TOTAL = 4;
-  const st = { step: 0, type: null, ret: null, idea: "", first: "", last: "", phone: "", email: "", ig: "", sent: false, dir: "next", started: false };
+  const st = { step: 0, type: null, ret: null, idea: "", first: "", last: "", phone: "", email: "", ig: "", pref: null, sent: false, dir: "next", started: false };
   const F = () => L.qf;
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const phoneOk = (v) => { const d = v.replace(/\D/g, ""); return d.length >= 7 && d.length <= 15 && /^[\d\s()+.-]+$/.test(v.trim()); };
@@ -197,11 +197,13 @@ $("reviews").addEventListener("click", (e) => {
   const igOk = (v) => !v.trim() || /^[a-z0-9._]{1,30}$/.test(igUser(v));
   const igAt = () => (igUser(st.ig) ? "@" + igUser(st.ig) : "");
   const igLink = () => (igUser(st.ig) ? `https://www.instagram.com/${igUser(st.ig)}/` : "");
+  const PREF_EMAIL = 2, PREF_IG = 3; /* posição de "Email" e "Instagram DM" em TXT.*.qf.prefs */
   function message() {
     const f = F();
     return [f.msgHi, "", `${f.lType}: ${f.types[st.type]}`, `${f.lRet}: ${f.returning[st.ret]}`, `${f.lIdea}: ${st.idea.trim()}`, `${f.lName}: ${st.first.trim()} ${st.last.trim()}`, `${f.lPhone}: ${st.phone.trim()}`]
       .concat(st.email.trim() ? [`${f.lEmail}: ${st.email.trim()}`] : [])
-      .concat(igAt() ? [`${f.lIg}: ${igAt()}`] : []).join("\n");
+      .concat(igAt() ? [`${f.lIg}: ${igAt()}`] : [])
+      .concat(st.pref !== null ? [`${f.lPref}: ${f.prefs[st.pref]}`] : []).join("\n");
   }
   const field = (id, label, type, val, opt, extra = "", cls = "") =>
     `<div class="field${cls}"><label for="qf-${id}">${esc(label)}${opt ? ` <span class="opt">(${esc(F().optional)})</span>` : ""}</label>` +
@@ -231,6 +233,9 @@ $("reviews").addEventListener("click", (e) => {
         field("phone", f.phone, "tel", st.phone, false, 'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+1 (910) 555-0123" required') +
         field("email", f.email, "email", st.email, true, 'autocomplete="email" maxlength="80"') +
         field("ig", f.ig, "text", st.ig, true, `maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(f.igPh)}"`, " field-wide") +
+        /* melhor forma de contato: escolha única, opcional (clicar de novo desmarca) */
+        `<div class="field field-wide"><span class="qf-lbl" id="qf-l-pref">${esc(f.pref)} <span class="opt">(${esc(f.optional)})</span></span>` +
+        `<div class="qf-chips" role="radiogroup" aria-labelledby="qf-l-pref">${f.prefs.map((o, i) => `<button type="button" class="qf-chip" role="radio" aria-checked="${st.pref === i}" data-i="${i}">${esc(o)}</button>`).join("")}</div></div>` +
         `</div>` + nav(false, f.finish);
     } else {
       h += `<h3 class="qf-q" tabindex="-1">${esc(fmt(f.doneTitle, { name: st.first.trim() }))}</h3><p class="qf-text">${esc(f.doneText)}</p>` +
@@ -250,7 +255,8 @@ $("reviews").addEventListener("click", (e) => {
     if (st.step === 2) { const ok = err("idea", st.idea.trim().length < 5 ? f.errIdea : ""); if (!ok) $("qf-idea").focus(); return ok; }
     if (st.step === 3) {
       const r = [err("first", st.first.trim() ? "" : f.errReq), err("last", st.last.trim() ? "" : f.errReq),
-        err("phone", !st.phone.trim() ? f.errReq : phoneOk(st.phone) ? "" : f.errPhone), err("email", emailOk(st.email) ? "" : f.errEmail), err("ig", igOk(st.ig) ? "" : f.errIg)];
+        err("phone", !st.phone.trim() ? f.errReq : phoneOk(st.phone) ? "" : f.errPhone), err("email", emailOk(st.email) ? "" : f.errEmail), err("ig", !igOk(st.ig) ? f.errIg : st.pref === PREF_IG && !st.ig.trim() ? f.errPrefIg : "")];
+      if (r[3] && st.pref === PREF_EMAIL && !st.email.trim()) r[3] = err("email", f.errPrefEmail);
       const bad = ["first", "last", "phone", "email", "ig"][r.indexOf(false)]; if (bad) $("qf-" + bad).focus();
       return !bad;
     }
@@ -276,7 +282,7 @@ $("reviews").addEventListener("click", (e) => {
   window.qfTrack = track;
   function send() {
     /* conversão Lead: formulário completo e validado (dados reais), 1 vez por conjunto de respostas */
-    const lead = [st.type, st.ret, st.idea.trim(), st.first.trim(), st.last.trim(), st.phone.trim(), st.email.trim(), igAt()].join("|");
+    const lead = [st.type, st.ret, st.idea.trim(), st.first.trim(), st.last.trim(), st.phone.trim(), st.email.trim(), igAt(), st.pref].join("|");
     if (st.lead !== lead) {
       st.lead = lead;
       track("Lead", { content_name: "Tattoo quote form", content_category: TXT.en.qf.types[st.type], returning_client: st.ret === 0 ? "yes" : "no", lang: document.documentElement.lang }, true, { eventID: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) });
@@ -285,8 +291,8 @@ $("reviews").addEventListener("click", (e) => {
     /* data/hora do cadastro no fuso de Jacksonville (NC), ex.: 13/11/2026 14:05 */
     let data = "";
     try { data = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/New_York", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(",", ""); } catch (_) { data = new Date().toISOString(); }
-    /* tipo de projeto e "já é cliente" sempre em inglês */
-    const dados = new URLSearchParams({ data, projeto: TXT.en.qf.types[st.type], cliente_anterior: TXT.en.qf.returning[st.ret], ideia: st.idea.trim(), nome: st.first.trim(), sobrenome: st.last.trim(), telefone: st.phone.trim(), email: st.email.trim(), instagram: igAt(), instagram_link: igLink(), idioma: document.documentElement.lang, pagina: location.href });
+    /* tipo de projeto, "já é cliente" e contato preferido sempre em inglês */
+    const dados = new URLSearchParams({ data, projeto: TXT.en.qf.types[st.type], cliente_anterior: TXT.en.qf.returning[st.ret], ideia: st.idea.trim(), nome: st.first.trim(), sobrenome: st.last.trim(), telefone: st.phone.trim(), email: st.email.trim(), instagram: igAt(), instagram_link: igLink(), contato_preferido: st.pref === null ? "" : TXT.en.qf.prefs[st.pref], idioma: document.documentElement.lang, pagina: location.href });
     /* não reenvia o mesmo lead; reenvia só se a pessoa editou as respostas */
     const chave = [...dados].filter(([k]) => k !== "idioma" && k !== "data").map(([, v]) => v).join("|");
     if (st.sent === chave) return; st.sent = chave;
@@ -308,6 +314,14 @@ $("reviews").addEventListener("click", (e) => {
     box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
   box.addEventListener("click", (e) => {
+    const c = e.target.closest(".qf-chip");
+    if (c) {
+      const i = +c.dataset.i; st.pref = st.pref === i ? null : i;
+      box.querySelectorAll(".qf-chip").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.i === st.pref)));
+      if (st.pref !== PREF_EMAIL && $("qf-e-email")?.textContent === F().errPrefEmail) err("email", "");
+      if (st.pref !== PREF_IG && $("qf-e-ig")?.textContent === F().errPrefIg) err("ig", "");
+      return;
+    }
     const o = e.target.closest(".qf-opt");
     if (o) {
       const k = o.dataset.k, at = st.step; st[k] = +o.dataset.i;
@@ -324,7 +338,7 @@ $("reviews").addEventListener("click", (e) => {
   box.addEventListener("input", (e) => { const k = e.target.id.replace("qf-", ""); if (k in st) { st[k] = e.target.value; if (e.target.getAttribute("aria-invalid") === "true") err(k, ""); } });
   box.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); go("next"); }
-    const opts = [...box.querySelectorAll(".qf-opt")], i = opts.indexOf(e.target);
+    const opts = [...box.querySelectorAll(e.target.classList.contains("qf-chip") ? ".qf-chip" : ".qf-opt")], i = opts.indexOf(e.target);
     if (i >= 0 && /Arrow(Down|Right|Up|Left)/.test(e.key)) { e.preventDefault(); opts[(i + (/Down|Right/.test(e.key) ? 1 : -1) + opts.length) % opts.length].focus(); }
   });
   render(false);
